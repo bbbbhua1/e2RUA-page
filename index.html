@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>e²RUA: Evaluating and Evolving Vision-Language Robot-Use Agents</title>
+  <meta name="description" content="e²RUA is a benchmark and an agentic evaluation framework for VLM-driven robot control: 24 bimanual tasks, capability probes paired with closed-loop execution, and an agentic evaluator that revises the execution harness.">
+  <meta property="og:title" content="e²RUA: Evaluating and Evolving Vision-Language Robot-Use Agents">
+  <meta property="og:description" content="A benchmark and an agentic evaluator for VLM-driven robot control.">
+  <meta property="og:image" content="static/img/teaser.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231d3a6e'/><text x='50%' y='58%' text-anchor='middle' font-family='Georgia,serif' font-size='30' font-weight='700' fill='white'>e²</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+
+<nav class="topnav" id="topnav">
+  <div class="topnav-inner">
+    <a class="brand" href="#top">e<sup>2</sup>RUA</a>
+    <div class="nav-links">
+      <a href="#overview">Overview</a>
+      <a href="#benchmark">Benchmark</a>
+      <a href="#results">Results</a>
+      <a href="#evaluator">Agentic evaluator</a>
+      <a href="#code">Code</a>
+      <a href="#bibtex">BibTeX</a>
+    </div>
+    <a class="nav-cta" href="https://github.com/bbbbhua1/e2RUA" target="_blank" rel="noopener">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      Code
+    </a>
+  </div>
+</nav>
+
+<!-- ============================== HERO ============================== -->
+<header class="hero" id="top">
+  <canvas id="hero-canvas" aria-hidden="true"></canvas>
+  <div class="hero-glow g1"></div><div class="hero-glow g2"></div>
+  <div class="hero-inner">
+    <div class="wordmark reveal"><span class="wm-e">e</span><span class="wm-sup">2</span><span class="wm-rua">RUA</span></div>
+    <h1 class="title reveal"><span class="t-eval">Evaluating</span> and <span class="t-evolve">Evolving</span><br>Vision-Language Robot-Use Agents</h1>
+
+    <div class="authors reveal">
+      <span>Bohua Zhang<sup>1,2,3,*</sup></span>
+      <span>Weimin Ouyang<sup>1,3,*</sup></span>
+      <span>Yi Zhang<sup>3,*</sup></span>
+      <span>Xiaobao Wei<sup>1,3</sup></span>
+      <span>Jiajun Cao<sup>1,3</sup></span>
+      <span>Kai Tang<sup>1,3</sup></span>
+      <span>Jixian Wu<sup>1,3</sup></span>
+      <span>Jing Xie<sup>2</sup></span>
+      <span>Ziyi Wang<sup>2,3</sup></span>
+      <span>Zhimo Song<sup>2,3</sup></span>
+      <span>Tinghao Wang<sup>1,3</sup></span>
+      <span>Zhiyuan Qin<sup>3</sup></span>
+      <span>Yong Dai<sup>3</sup></span>
+      <span>Jingming Zhang<sup>4</sup></span>
+      <span>Shiji Zhou<sup>5</sup></span>
+      <span>Fangyuan Zhao<sup>1</sup></span>
+      <span>Xiaozhu Ju<sup>3</sup></span>
+      <span>Jian Tang<sup>3,†</sup></span>
+      <span>Shanghang Zhang<sup>1,†</sup></span>
+    </div>
+    <div class="affils reveal">
+      <span><sup>1</sup>State Key Laboratory of Multimedia Information Processing, School of Computer Science, Peking University</span>
+      <span><sup>2</sup>University of Electronic Science and Technology of China</span>
+      <span><sup>3</sup>Beijing Innovation Center of Humanoid Robotics</span>
+      <span><sup>4</sup>Carnegie Mellon University</span>
+      <span><sup>5</sup>Beihang University</span>
+      <span class="affil-note"><sup>*</sup>Equal contribution &nbsp; <sup>†</sup>Corresponding authors</span>
+    </div>
+
+    <div class="buttons reveal">
+      <span class="btn btn-disabled" title="Coming soon">
+        <svg viewBox="0 0 24 24"><path fill="currentColor" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm-1 7V3.5L18.5 9z"/></svg>
+        Paper <em>soon</em></span>
+      <a class="btn" href="https://github.com/bbbbhua1/e2RUA" target="_blank" rel="noopener">
+        <svg viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        Code</a>
+      <a class="btn btn-ghost" href="#bibtex">
+        <svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 4h9l3 3v13H6zM8 10h8v1.6H8zm0 3.4h8V15H8zm0 3.4h5v1.6H8z"/></svg>
+        BibTeX</a>
+    </div>
+
+    <div class="stats reveal">
+      <div class="stat"><b data-count="24">0</b><span>bimanual tasks</span></div>
+      <div class="stat"><b data-count="391">0</b><span>cases per model</span></div>
+      <div class="stat"><b data-count="5">0</b><span>evaluation conditions</span></div>
+      <div class="stat"><b data-count="1955">0</b><span>benchmark episodes</span></div>
+      <div class="stat"><b data-count="5">0</b><span>harness revisions</span></div>
+    </div>
+  </div>
+  <a class="scroll-hint" href="#videos" aria-label="Scroll"><span></span></a>
+</header>
+
+<!-- ============================== VIDEO WALL ============================== -->
+<section class="section dark" id="videos">
+  <div class="container">
+    <div class="eyebrow light">In action</div>
+    <h2 class="h2 light">VLMs operating a dual-arm robot through tools</h2>
+    <p class="lead light">Successful benchmark episodes from the head camera, sped up. The VLM sees RGB views and the measured robot state,
+      chooses every object, arm, pose and action order, and acts only through the fixed tool harness.</p>
+    <div class="video-wall" id="video-wall"></div>
+  </div>
+</section>
+
+<!-- ============================== OVERVIEW ============================== -->
+<section class="section" id="overview">
+  <div class="container">
+    <div class="eyebrow">Overview</div>
+    <h2 class="h2">Models understand far more than they execute</h2>
+    <div class="tldr reveal">
+      <p><b>e²RUA</b> pairs task-aligned capability questions with closed-loop robot execution <em>from the same reset</em>,
+        across 24 bimanual tasks under in-distribution, visual, semantic and behavioral shifts and failure recovery.
+        An <b>agentic evaluator</b> then closes the loop: it diagnoses where execution breaks down and revises the
+        harness that the VLMs act through, while the models, the simulator and the scorer stay fixed.</p>
+    </div>
+    <figure class="figure reveal">
+      <img src="static/img/teaser.png" alt="Overview of e2RUA" loading="lazy">
+      <figcaption><b>Figure 1.</b> (a) Paired capability probes and robot execution. (b) Diagnosis-driven harness revision by an
+        agentic evaluator. (c) Capability and execution profiles across VLMs. (d) Performance across shared harness revisions with three fixed executors.</figcaption>
+    </figure>
+
+    <div class="two-col">
+      <div class="pillar evaluate reveal">
+        <div class="pillar-icon">
+          <svg viewBox="0 0 48 48"><circle cx="20" cy="20" r="12" fill="none" stroke="currentColor" stroke-width="4"/><path d="M29 29l11 11" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg>
+        </div>
+        <h3>Evaluate</h3>
+        <p>One reset, two measurements: <b>initial-state probes</b> (perception, 3D geometry, 2D pointing, task understanding,
+          planning, grasp/place regions) and <b>closed-loop execution</b> with <b>process probes</b> at checkpoints.
+          Task progress <i>P</i>, success rate <i>SR</i> and probe accuracy <i>Q</i> come from the same episodes.</p>
+      </div>
+      <div class="pillar evolve reveal">
+        <div class="pillar-icon">
+          <svg viewBox="0 0 48 48"><path d="M24 6a18 18 0 1 1-16.6 11" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M4 10l4 8 8-4" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <h3>Evolve</h3>
+        <p>A coding-agent evaluator reads capability profiles and execution traces, <b>diagnoses</b> bottlenecks, <b>revises</b>
+          the harness as a plugin, <b>validates</b> it, and re-evaluates <b>fixed executors</b> on the same cases.
+          Five rounds lift task progress by 13.8–18.9 points and success from 0% to 11–19%.</p>
+      </div>
+    </div>
+
+    <details class="abstract reveal">
+      <summary>Abstract</summary>
+      <p>Vision-language models (VLMs) increasingly serve as the decision-making core of robot agents, yet current evaluations
+        often assess visual question answering in isolation or summarize perception, reasoning, and control through end-to-end
+        task success. We introduce e²RUA, a benchmark and agentic evaluation framework for measuring and improving VLM-driven robot
+        control. e²RUA covers 24 bimanual manipulation tasks under in-distribution, visual, semantic, and behavioral shifts, and
+        failure recovery. A unified protocol interleaves task-aligned visual questions with online execution and combines
+        capability scores with environment-grounded task progress. This assesses perception, task understanding, planning, state
+        tracking, and action execution within the same episodes. Evaluations of five VLMs show that models understand far more
+        than they execute: episodes with fully correct basic-perception, understanding, and planning answers still fail, and
+        accurate 2D pointing does not yield grasp-usable 3D localization. An agentic evaluator then closes the loop by revising
+        the execution harness from capability profiles and execution traces, with the executors and protocol fixed. Five rounds
+        raise three executors' task progress by 13.8–18.9 points and success rates from 0% to 11–19%. The final harness improves
+        progress and success rates on tasks excluded from refinement.</p>
+    </details>
+  </div>
+</section>
+
+<!-- ============================== BENCHMARK ============================== -->
+<section class="section tinted" id="benchmark">
+  <div class="container">
+    <div class="eyebrow">Benchmark</div>
+    <h2 class="h2">24 bimanual tasks, 391 cases per model</h2>
+    <p class="lead">Seventeen tasks come from RoboDojo; seven new tasks isolate decisions that long manipulation sequences mix:
+      category judgments, relations between objects, prerequisites, timed release, state tracking and holding constraints.
+      Isaac Sim, dual-arm ARX X5, one head and two wrist cameras. Click a task for its goal and success condition.</p>
+
+    <div class="chips" id="task-filter">
+      <button class="chip active" data-filter="all">All 24</button>
+      <button class="chip" data-filter="R">From RoboDojo · 17</button>
+      <button class="chip" data-filter="N">New in e²RUA · 7</button>
+    </div>
+    <div class="task-grid" id="task-grid"></div>
+
+    <h3 class="h3">Five evaluation conditions</h3>
+    <div class="cond-tabs" id="cond-tabs">
+      <button class="cond-tab active" data-cond="ID"><b>ID</b><span>120 cases</span></button>
+      <button class="cond-tab" data-cond="V"><b>Visual</b><span>72 cases</span></button>
+      <button class="cond-tab" data-cond="S"><b>Semantic</b><span>72 cases</span></button>
+      <button class="cond-tab" data-cond="B"><b>Behavioral</b><span>63 cases</span></button>
+      <button class="cond-tab" data-cond="REC"><b>Recovery</b><span>64 cases</span></button>
+    </div>
+    <div class="cond-panel" id="cond-panel"></div>
+
+    <h3 class="h3">One protocol, one reset</h3>
+    <div class="flow reveal" id="flow">
+      <div class="flow-step"><div class="flow-dot">1</div><h4>Reset once</h4><p>Instruction and case layout; the scene is initialized a single time.</p></div>
+      <div class="flow-step"><div class="flow-dot">2</div><h4>Initial-state probes</h4><p>Perception, 3D geometry, 2D pointing, understanding, planning, grasp/place region — in a separate conversation.</p></div>
+      <div class="flow-step"><div class="flow-dot">3</div><h4>Closed-loop execution</h4><p>RGB + measured state → VLM → reach · fine · gripper · hold → simulator. Process probes branch at checkpoints.</p></div>
+      <div class="flow-step"><div class="flow-dot">4</div><h4>Scores</h4><p>Task progress <i>P</i> and success from the environment; probe accuracy <i>Q</i> from fixed, answer-specific rules.</p></div>
+      <div class="flow-line"><span></span></div>
+    </div>
+    <figure class="figure reveal">
+      <img src="static/img/protocol.png" alt="Benchmark protocol" loading="lazy">
+      <figcaption><b>Figure 2.</b> Benchmark protocol. Probes and execution share one reset; probe questions, answers and references never enter the controller's context.</figcaption>
+    </figure>
+    <div class="formula reveal">
+      <div><span class="fx">S<sub>c</sub> = 0.7 P<sub>c</sub> + 0.3 Q<sub>c</sub></span><span class="fx-note">per condition c ∈ {ID, V, S, B}; REC reports P only</span></div>
+      <div><span class="fx">S<sub>overall</sub> = <span class="frac"><span>0.7</span><span>5</span></span>(Σ<sub>c</sub> P<sub>c</sub> + P<sub>REC</sub>) + <span class="frac"><span>0.3</span><span>4</span></span> Σ<sub>c</sub> Q<sub>c</sub></span><span class="fx-note">task progress first, cognition as a separate contribution</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== RESULTS ============================== -->
+<section class="section" id="results">
+  <div class="container">
+    <div class="eyebrow">Results</div>
+    <h2 class="h2">Five VLMs on e²RUA</h2>
+    <p class="lead">Each model ran all 391 cases through the same frozen harness, budgets and scorer (200 requests, 4 h, the task's native control limit).</p>
+
+    <div class="card reveal">
+      <div class="card-head">
+        <h3>Leaderboard</h3>
+        <div class="seg" id="lb-metric"></div>
+      </div>
+      <div id="leaderboard" class="chart"></div>
+      <p class="note">Scores on a 0–100 scale. P: task progress; SR: success rate (%). Overall follows Eq. (1).</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card reveal">
+        <div class="card-head"><h3>Capability profile (ID)</h3></div>
+        <div id="radar" class="chart radar"></div>
+        <div class="legend" id="radar-legend"></div>
+      </div>
+      <div class="card reveal">
+        <div class="card-head"><h3>Understanding vs. execution</h3></div>
+        <div id="dumbbell" class="chart"></div>
+        <p class="note">Probe accuracy (ID VQA) vs. task progress (ID P). The gap is 37–45 points for every model.</p>
+        <div class="card-head sub"><h3>2D pointing vs. 3D localization</h3></div>
+        <div id="pointing" class="chart"></div>
+        <p class="note">2D pointing score vs. share of 3D object-center estimates within 2 cm.</p>
+      </div>
+    </div>
+
+    <h3 class="h3">What the probes reveal</h3>
+    <div class="findings">
+      <div class="finding reveal">
+        <div class="big"><span data-count="0">0</span> / 56</div>
+        <h4>Correct judgments do not ensure execution</h4>
+        <p>Of 600 ID model–case pairs, 56 answer every basic-perception, understanding and planning probe correctly — and none completes the task.</p>
+      </div>
+      <div class="finding reveal">
+        <div class="big fit">85–92 <small>vs</small> 39–52<small>%</small></div>
+        <h4>2D pointing is not grasp-usable 3D localization</h4>
+        <p>All five models point accurately in the image, yet only 38.7–52.4% of their 3D object-center estimates fall within 2 cm.</p>
+      </div>
+      <div class="finding reveal">
+        <div class="big">ρ = <span>0.42</span></div>
+        <h4>Semantic judgments track progress</h4>
+        <p>Within a task, planning (0.42), basic perception (0.32) and understanding (0.17) rank with progress; spatial capabilities do not.</p>
+      </div>
+      <div class="finding reveal">
+        <div class="big">≤1.5 <small>vs</small> 16.5</div>
+        <h4>Probes reveal degradation that outcomes hide</h4>
+        <p>Under visual shift progress moves by at most 1.5 points while individual capability scores drop by up to 16.5.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============================== EVALUATOR ============================== -->
+<section class="section tinted" id="evaluator">
+  <div class="container">
+    <div class="eyebrow green">Agentic evaluator</div>
+    <h2 class="h2">From diagnosis to a better harness</h2>
+    <p class="lead">The evaluator works between rounds and never acts inside a scored episode. Each revision is a plugin over the
+      fixed runtime — prompts, tools, feedback, memory — while the executor still chooses every object, destination, arm and order.</p>
+
+    <div class="loop reveal" id="loop">
+      <svg class="loop-svg" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <defs>
+          <linearGradient id="loopgrad" x1="0" x2="1"><stop offset="0" stop-color="#2f6fb5"/><stop offset="1" stop-color="#3fa06a"/></linearGradient>
+          <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#94a3b8"/></marker>
+        </defs>
+        <path id="loop-path" d="M100 150 C 100 40, 300 40, 400 40 L 600 40 C 700 40, 900 40, 900 150 C 900 260, 700 260, 600 260 L 400 260 C 300 260, 100 260, 100 150 Z"
+              fill="none" stroke="url(#loopgrad)" stroke-width="3" stroke-dasharray="7 9" opacity=".55"/>
+        <circle r="9" fill="#3fa06a" id="loop-dot"><animateMotion dur="9s" repeatCount="indefinite" rotate="auto"><mpath href="#loop-path"/></animateMotion></circle>
+      </svg>
+      <div class="loop-node" style="left:10%;top:50%" data-i="0"><div class="ln-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg></div><b>Evidence</b><span>benchmark profiles · episodes · versions</span></div>
+      <div class="loop-node" style="left:35%;top:13%" data-i="1"><div class="ln-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/><path d="M8.5 11h5M11 8.5v5"/></svg></div><b>Doctor</b><span>diagnose: view frames · read sim state · ask executor</span></div>
+      <div class="loop-node" style="left:65%;top:13%" data-i="2"><div class="ln-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3.6 17.2a1.9 1.9 0 0 0 2.7 2.7l5.7-5.7a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></div><b>Engineer</b><span>revise: prompts · tools · memory · hooks</span></div>
+      <div class="loop-node" style="left:90%;top:50%" data-i="3"><div class="ln-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7 15h10"/></svg></div><b>Tester</b><span>static guard · offline check · smoke episode</span></div>
+      <div class="loop-node" style="left:65%;top:87%" data-i="4"><div class="ln-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 4v4"/><circle cx="12" cy="3.5" r="1"/><circle cx="9" cy="13.5" r="1.2"/><circle cx="15" cy="13.5" r="1.2"/></svg></div><b>Re-evaluate</b><span>fixed executors · same cases · native scorer</span></div>
+      <div class="loop-node" style="left:35%;top:87%" data-i="5"><div class="ln-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v10a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19V9"/><path d="M10 13h4"/></svg></div><b>Archive</b><span>round record: traces · scores · design note</span></div>
+    </div>
+
+    <figure class="figure reveal">
+      <img src="static/img/evaluator.png" alt="Agentic evaluator workflow" loading="lazy">
+      <figcaption><b>Figure 3.</b> Agentic evaluator workflow: evidence from capability profiles, episodes and harness versions; Doctor, Engineer and Tester functions; re-evaluation of fixed executors.</figcaption>
+    </figure>
+
+    <div class="card reveal">
+      <div class="card-head">
+        <h3>Shared harness revisions lift three fixed executors</h3>
+        <div class="seg" id="evo-metric"><button class="active" data-m="P">Progress P</button><button data-m="SR">Success %</button></div>
+      </div>
+      <div id="evolution" class="chart wide"></div>
+      <div class="legend" id="evo-legend"></div>
+    </div>
+
+    <div class="timeline reveal" id="timeline"></div>
+
+    <div class="grid-2">
+      <div class="card reveal">
+        <div class="card-head"><h3>Transfer to tasks excluded from refinement</h3></div>
+        <div id="transfer" class="chart"></div>
+        <p class="note">Five ID cases each of push T, solve equation, stack bowls, place between references and clear keyboard; progress P and SR (%).</p>
+      </div>
+      <div class="card reveal">
+        <div class="card-head"><h3>Against VLA and WAM policies</h3></div>
+        <div id="baselines" class="chart"></div>
+        <p class="note">Mean progress over the ten refinement tasks; external rows from the RoboDojo-Sim leaderboard. † official leaderboard entry.</p>
+      </div>
+    </div>
+
+    <h3 class="h3">Same case, two harnesses</h3>
+    <p class="lead">Classification layout 100005 with GPT-6.1 Sol as executor. Under H0 the executor spends its 1,100 native controls on many short reach,
+      fine and gripper moves and reaches the control limit; under H5 it issues object-level skill calls and the environment reports success.</p>
+    <div class="compare reveal">
+      <div class="compare-item">
+        <div class="tag bad">H<sub>0</sub> · benchmark harness</div>
+        <video muted playsinline loop preload="metadata" poster="static/videos/classify_h0.jpg" data-sync>
+          <source src="static/videos/classify_h0.mp4" type="video/mp4"></video>
+        <div class="compare-meta"><span>87 requests</span><span>control limit reached</span><span>progress 10</span></div>
+      </div>
+      <div class="compare-item">
+        <div class="tag good">H<sub>5</sub> · object-level skills</div>
+        <video muted playsinline loop preload="metadata" poster="static/videos/classify_h5.jpg" data-sync>
+          <source src="static/videos/classify_h5.mp4" type="video/mp4"></video>
+        <div class="compare-meta"><span>17 requests</span><span>1,045 controls</span><span>native success</span></div>
+      </div>
+    </div>
+    <div class="center"><button class="btn btn-solid" id="sync-play">▶ Play both</button></div>
+  </div>
+</section>
+
+<!-- ============================== CODE ============================== -->
+<section class="section" id="code">
+  <div class="container">
+    <div class="eyebrow">Code</div>
+    <h2 class="h2">One config file per model</h2>
+    <p class="lead">Any OpenAI-compatible endpoint (hosted APIs, vLLM, SGLang, LMDeploy, Ollama), the Responses API, a Codex login,
+      or a Python adapter class — no code changes, no per-model branches. The same file serves the benchmark and the evaluator.</p>
+    <div class="grid-2 code-grid">
+      <div class="terminal reveal" id="terminal">
+        <div class="term-bar"><i></i><i></i><i></i><span>bash</span></div>
+        <pre class="term-body" id="term-body"></pre>
+      </div>
+      <div class="codebox reveal">
+        <div class="term-bar light"><i></i><i></i><i></i><span>configs/models/my-vlm.json</span>
+          <button class="copy" data-copy="model-json">Copy</button></div>
+<pre id="model-json"><code>{
+  <k>"schema"</k>: <s>"e2rua.model.v1"</s>,
+  <k>"slug"</k>: <s>"my-vlm"</s>,
+  <k>"display"</k>: <s>"My VLM"</s>,
+  <k>"profile"</k>: {
+    <k>"name"</k>: <s>"my-vlm"</s>,
+    <k>"provider"</k>: <s>"openai-compatible"</s>,
+    <k>"base_url"</k>: <s>"http://127.0.0.1:8000/v1"</s>,
+    <k>"model"</k>: <s>"Qwen/Qwen3-VL-8B-Instruct"</s>,
+    <k>"key_env"</k>: <s>"LOCAL_VLM_API_KEY"</s>,
+    <k>"max_output_tokens"</k>: <n>16384</n>,
+    <k>"transport"</k>: <s>"sse"</s>
+  },
+  <k>"max_lanes"</k>: <n>6</n>
+}</code></pre>
+      </div>
+    </div>
+    <div class="center"><a class="btn btn-solid" href="https://github.com/bbbbhua1/e2RUA" target="_blank" rel="noopener">Get started on GitHub →</a></div>
+  </div>
+</section>
+
+<!-- ============================== BIBTEX ============================== -->
+<section class="section tinted" id="bibtex">
+  <div class="container narrow">
+    <div class="eyebrow">Citation</div>
+    <h2 class="h2">BibTeX</h2>
+    <div class="codebox">
+      <div class="term-bar light"><i></i><i></i><i></i><span>e2rua.bib</span><button class="copy" data-copy="bib">Copy</button></div>
+<pre id="bib"><code>@article{zhang2026e2rua,
+  title   = {e$^2$RUA: Evaluating and Evolving Vision-Language Robot-Use Agents},
+  author  = {Zhang, Bohua and Ouyang, Weimin and Zhang, Yi and
+             Wei, Xiaobao and Cao, Jiajun and Tang, Kai and Wu, Jixian and
+             Xie, Jing and Wang, Ziyi and Song, Zhimo and Wang, Tinghao and
+             Qin, Zhiyuan and Dai, Yong and Zhang, Jingming and Zhou, Shiji and
+             Zhao, Fangyuan and Ju, Xiaozhu and Tang, Jian and Zhang, Shanghang},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</code></pre>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <p><b>e<sup>2</sup>RUA</b> · Peking University · UESTC · Beijing Innovation Center of Humanoid Robotics · CMU · Beihang University</p>
+    <p class="muted">Videos are recorded simulator episodes (head camera, sped up). Tasks and assets build on
+      <a href="https://github.com/RoboDojo-Benchmark/RoboDojo" target="_blank" rel="noopener">RoboDojo</a>.</p>
+  </div>
+</footer>
+
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="modal-card">
+    <button class="modal-close" aria-label="Close">×</button>
+    <img id="modal-img" alt="">
+    <div class="modal-body">
+      <div class="modal-tags" id="modal-tags"></div>
+      <h3 id="modal-title"></h3>
+      <p id="modal-goal"></p>
+      <div class="modal-strip" id="modal-strip"></div>
+    </div>
+  </div>
+</div>
+
+<script src="static/js/data.js"></script>
+<script src="static/js/main.js"></script>
+</body>
+</html>
