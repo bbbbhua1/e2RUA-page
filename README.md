@@ -17,4 +17,4 @@ then open <http://localhost:8000>.
 - `static/css/style.css`: styles
 - `static/videos`, `static/scenes`, `static/img`: clips, scene images and figures
 
-The code lives at <https://github.com/bbbbhua1/e2RUA>.
+The code will be released soon.
